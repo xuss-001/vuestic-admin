@@ -44,6 +44,7 @@ export const useBillingAddressesStore = defineStore({
   state: () => ({
     billingAddresses: [] as BillingAddress[],
     loading: false,
+    error: null as string | null,
   }),
   getters: {
     allBillingAddresses: (state) => state.billingAddresses,
@@ -51,8 +52,15 @@ export const useBillingAddressesStore = defineStore({
   actions: {
     async load() {
       this.loading = true
-      this.billingAddresses = await fetchBillingAddresses()
-      this.loading = false
+      this.error = null
+      try {
+        this.billingAddresses = await fetchBillingAddresses()
+      } catch (e) {
+        this.error = 'Failed to load billing addresses. Please try again later.'
+        console.error('Error loading billing addresses:', e)
+      } finally {
+        this.loading = false
+      }
     },
     create(address: BillingAddress) {
       this.billingAddresses.unshift(address)

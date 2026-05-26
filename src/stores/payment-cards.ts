@@ -40,6 +40,7 @@ export const usePaymentCardsStore = defineStore({
   state: () => ({
     paymentCards: [] as PaymentCard[],
     loading: false,
+    error: null as string | null,
   }),
   getters: {
     currentPaymentCard: (state): PaymentCard | undefined => state.paymentCards.find((card) => card.isPrimary),
@@ -48,8 +49,15 @@ export const usePaymentCardsStore = defineStore({
   actions: {
     async load() {
       this.loading = true
-      this.paymentCards = await fetchPaymentCards()
-      this.loading = false
+      this.error = null
+      try {
+        this.paymentCards = await fetchPaymentCards()
+      } catch (e) {
+        this.error = 'Failed to load payment cards. Please try again later.'
+        console.error('Error loading payment cards:', e)
+      } finally {
+        this.loading = false
+      }
     },
     create(card: PaymentCard) {
       this.paymentCards.unshift(card)
