@@ -4,17 +4,9 @@
   </div>
 </template>
 
-<script lang="ts" setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+<script lang="ts">
 import { Chart, registerables } from 'chart.js'
-
-import type { Revenues } from '../../../../data/charts/revenueChartData'
-import { earningsColor, expensesColor, formatMoney } from '../../../../data/charts/revenueChartData'
-
-const { revenues, months } = defineProps<{
-  months: string[]
-  revenues: Revenues[]
-}>()
+import { earningsColor } from '../../../../data/charts/revenueChartData'
 
 Chart.register(...registerables)
 
@@ -32,7 +24,6 @@ Chart.register([
         if (meta.type === 'bar') {
           const bgColor = earningsColor
 
-          // Loop through each bar in the dataset
           meta.data.forEach(function (bar) {
             ctx.fillStyle = bgColor
             ctx.fillRect(bar.x - BR_THICKNESS / 2, 0, BR_THICKNESS, chart.chartArea.bottom)
@@ -42,6 +33,18 @@ Chart.register([
     },
   },
 ])
+</script>
+
+<script lang="ts" setup>
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+
+import type { Revenues } from '../../../../data/charts/revenueChartData'
+import { expensesColor, formatMoney, calculateExpenseRatio } from '../../../../data/charts/revenueChartData'
+
+const { revenues, months } = defineProps<{
+  months: string[]
+  revenues: Revenues[]
+}>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 
@@ -59,9 +62,7 @@ onMounted(() => {
           labels: months,
           datasets: [
             {
-              data: revenues.map(({ earning, expenses }) => {
-                return earning > 0 ? (expenses / earning) * 100 : 0
-              }),
+              data: revenues.map(({ earning, expenses }) => calculateExpenseRatio(earning, expenses)),
               backgroundColor: expensesColor,
               barThickness: BR_THICKNESS,
             },

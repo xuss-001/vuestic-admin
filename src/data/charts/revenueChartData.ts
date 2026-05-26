@@ -22,7 +22,11 @@ export const generateRevenues = (months: string[]): Revenues[] => {
 
 export const getRevenuePerMonth = (month: string, revenues: Revenues[]): Revenues => {
   const revenue = revenues.find((revenue) => revenue.month === month)
-  return revenue || { month, earning: 0, expenses: 0 }
+  return revenue || { month, earning: 1, expenses: 0 }
+}
+
+export const calculateExpenseRatio = (earning: number, expenses: number): number => {
+  return earning > 0 ? (expenses / earning) * 100 : 0
 }
 
 export const formatMoney = (amount: number, currency = 'USD'): string => {
