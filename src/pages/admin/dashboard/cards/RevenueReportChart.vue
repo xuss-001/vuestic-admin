@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { Chart, registerables } from 'chart.js'
 
 import type { Revenues } from '../../../../data/charts/revenueChartData'
@@ -47,18 +47,21 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 
 const doShowChart = ref(false)
 
+let chartInstance: Chart | null = null
+
 onMounted(() => {
   if (canvas.value) {
     const ctx = canvas.value.getContext('2d')
     if (ctx) {
-      new Chart(ctx, {
+      chartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
           labels: months,
           datasets: [
             {
-              // Show relative expenses ratio
-              data: revenues.map(({ earning, expenses }) => (expenses / earning) * 100),
+              data: revenues.map(({ earning, expenses }) => {
+                return earning > 0 ? (expenses / earning) * 100 : 0
+              }),
               backgroundColor: expensesColor,
               barThickness: BR_THICKNESS,
             },
@@ -99,6 +102,13 @@ onMounted(() => {
   nextTick(() => {
     doShowChart.value = true
   })
+})
+
+onUnmounted(() => {
+  if (chartInstance) {
+    chartInstance.destroy()
+    chartInstance = null
+  }
 })
 </script>
 
