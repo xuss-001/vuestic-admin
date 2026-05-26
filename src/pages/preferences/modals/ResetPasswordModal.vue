@@ -11,7 +11,7 @@
     <VaForm ref="form" class="space-y-6" @submit.prevent="submit">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <VaInput
-          v-model="oldPassowrd"
+          v-model="oldPassword"
           :rules="oldPasswordRules"
           label="Old password"
           placeholder="Old password"
@@ -63,7 +63,7 @@ import { useForm, useToast } from 'vuestic-ui'
 
 import { buttonStyles } from '../styles'
 
-const oldPassowrd = ref<string>()
+const oldPassword = ref<string>()
 const newPassword = ref<string>()
 const repeatNewPassword = ref<string>()
 
@@ -85,7 +85,7 @@ const newPasswordRules = [
   (v: string) => !!v || 'New password field is required',
   (v: string) => v?.length >= 8 || 'Must be at least 8 characters long',
   (v: string) => new Set(v).size >= 6 || 'Must contain at least 6 unique characters',
-  (v: string) => v !== oldPassowrd.value || 'New password cannot be the same',
+  (v: string) => v !== oldPassword.value || 'New password cannot be the same',
 ]
 
 const repeatNewPasswordRules = [

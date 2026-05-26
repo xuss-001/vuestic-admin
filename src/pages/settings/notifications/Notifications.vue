@@ -13,7 +13,8 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { useNotificationsStore } from '../../../stores/notifications'
 
-const { notifications } = useNotificationsStore()
+const { notifications } = storeToRefs(useNotificationsStore())
 </script>
