@@ -69,7 +69,13 @@ const totalEarnings = computed(() => {
 
 const exportAsCSV = () => {
   try {
-    downloadAsCSV(revenues, 'revenue-report')
+    const success = downloadAsCSV(revenues, 'revenue-report')
+    if (!success) {
+      notify({
+        message: 'No data available to export.',
+        color: 'warning',
+      })
+    }
   } catch (error) {
     notify({
       message: 'Failed to export revenue report as CSV.',

@@ -81,7 +81,13 @@ const data = [
 
 const exportAsCSV = () => {
   try {
-    downloadAsCSV(data, 'region-revenue')
+    const success = downloadAsCSV(data, 'region-revenue')
+    if (!success) {
+      notify({
+        message: 'No data available to export.',
+        color: 'warning',
+      })
+    }
   } catch (error) {
     notify({
       message: 'Failed to export region revenue as CSV.',

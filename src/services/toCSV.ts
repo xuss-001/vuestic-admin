@@ -11,8 +11,12 @@ export const toCSV = (data: Record<string, any>[]) => {
   return csv
 }
 
-export const downloadAsCSV = (data: Record<string, any>[], filename: string) => {
+export const downloadAsCSV = (data: Record<string, any>[], filename: string): boolean => {
   const csv = toCSV(data)
+
+  if (!csv) {
+    return false
+  }
 
   const blob = new Blob([csv], { type: 'text/csv' })
 
@@ -24,4 +28,6 @@ export const downloadAsCSV = (data: Record<string, any>[], filename: string) => 
   link.click()
   document.body.removeChild(link)
   window.URL.revokeObjectURL(url)
+
+  return true
 }
