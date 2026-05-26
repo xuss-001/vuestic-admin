@@ -1,4 +1,8 @@
 export const toCSV = (data: Record<string, any>[]) => {
+  if (!Array.isArray(data) || data.length === 0) {
+    return ''
+  }
+
   const headers = Object.keys(data[0])
   const csv = [
     headers.join(','),
@@ -13,7 +17,11 @@ export const downloadAsCSV = (data: Record<string, any>[], filename: string) => 
   const blob = new Blob([csv], { type: 'text/csv' })
 
   const link = document.createElement('a')
-  link.href = window.URL.createObjectURL(blob)
+  const url = window.URL.createObjectURL(blob)
+  link.href = url
   link.download = filename
+  document.body.appendChild(link)
   link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(url)
 }

@@ -26,7 +26,10 @@
 
 <script setup lang="ts">
 import { ref, Ref } from 'vue'
+import { useToast } from 'vuestic-ui'
 import { downloadAsCSV } from '../../../../services/toCSV'
+
+const { init: notify } = useToast()
 
 const selectedPeriod = ref('Today') as Ref<'Today' | 'Week' | 'Month'>
 const periods = ['Today', 'Week', 'Month'].map((period) => ({ label: period, value: period }))
@@ -77,7 +80,14 @@ const data = [
 ]
 
 const exportAsCSV = () => {
-  downloadAsCSV(data, 'region-revenue')
+  try {
+    downloadAsCSV(data, 'region-revenue')
+  } catch (error) {
+    notify({
+      message: 'Failed to export region revenue as CSV.',
+      color: 'danger',
+    })
+  }
 }
 </script>
 

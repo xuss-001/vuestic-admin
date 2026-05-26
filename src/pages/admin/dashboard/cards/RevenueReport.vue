@@ -41,7 +41,7 @@
 
 <script lang="ts" setup>
 import { ref, computed } from 'vue'
-import { VaCard } from 'vuestic-ui'
+import { VaCard, useToast } from 'vuestic-ui'
 import RevenueReportChart from './RevenueReportChart.vue'
 import { downloadAsCSV } from '../../../../services/toCSV'
 import {
@@ -52,6 +52,8 @@ import {
   getRevenuePerMonth,
   formatMoney,
 } from '../../../../data/charts/revenueChartData'
+
+const { init: notify } = useToast()
 
 const revenues = generateRevenues(months)
 
@@ -66,6 +68,13 @@ const totalEarnings = computed(() => {
 })
 
 const exportAsCSV = () => {
-  downloadAsCSV(revenues, 'revenue-report')
+  try {
+    downloadAsCSV(revenues, 'revenue-report')
+  } catch (error) {
+    notify({
+      message: 'Failed to export revenue report as CSV.',
+      color: 'danger',
+    })
+  }
 }
 </script>
