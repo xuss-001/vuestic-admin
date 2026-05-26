@@ -36,38 +36,48 @@ watchEffect(() => {
 })
 
 const onUserSaved = async (user: User) => {
-  if (user.avatar.startsWith('blob:')) {
-    const blob = await fetch(user.avatar).then((r) => r.blob())
-    const { publicUrl } = await usersApi.uploadAvatar(blob)
-    user.avatar = publicUrl
-  }
-
-  if (userToEdit.value) {
-    await usersApi.update(user)
-    if (!error.value) {
-      notify({
-        message: `${user.fullname} has been updated`,
-        color: 'success',
-      })
+  try {
+    if (user.avatar.startsWith('blob:')) {
+      const blob = await fetch(user.avatar).then((r) => r.blob())
+      const { publicUrl } = await usersApi.uploadAvatar(blob)
+      user.avatar = publicUrl
     }
-  } else {
-    await usersApi.add(user)
 
-    if (!error.value) {
-      notify({
-        message: `${user.fullname} has been created`,
-        color: 'success',
-      })
+    if (userToEdit.value) {
+      await usersApi.update(user)
+      if (!error.value) {
+        notify({
+          message: `${user.fullname} has been updated`,
+          color: 'success',
+        })
+      }
+    } else {
+      await usersApi.add(user)
+
+      if (!error.value) {
+        notify({
+          message: `${user.fullname} has been created`,
+          color: 'success',
+        })
+      }
     }
+  } catch (e) {
+    // Error is already handled by watchEffect
   }
 }
 
 const onUserDelete = async (user: User) => {
-  await usersApi.remove(user)
-  notify({
-    message: `${user.fullname} has been deleted`,
-    color: 'success',
-  })
+  try {
+    await usersApi.remove(user)
+    if (!error.value) {
+      notify({
+        message: `${user.fullname} has been deleted`,
+        color: 'success',
+      })
+    }
+  } catch (e) {
+    // Error is already handled by watchEffect
+  }
 }
 
 const editFormRef = ref()

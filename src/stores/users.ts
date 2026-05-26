@@ -39,15 +39,16 @@ export const useUsersStore = defineStore('users', {
     async update(user: User) {
       const [updatedUser] = await updateUser(user)
       const index = this.items.findIndex(({ id }) => id === user.id)
-      this.items.splice(index, 1, updatedUser)
+      if (index !== -1) {
+        this.items.splice(index, 1, updatedUser)
+      }
       return updatedUser
     },
 
     async remove(user: User) {
-      const isRemoved = await removeUser(user)
-
-      if (isRemoved) {
-        const index = this.items.findIndex(({ id }) => id === user.id)
+      await removeUser(user)
+      const index = this.items.findIndex(({ id }) => id === user.id)
+      if (index !== -1) {
         this.items.splice(index, 1)
       }
     },

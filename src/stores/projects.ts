@@ -32,14 +32,15 @@ export const useProjectsStore = defineStore('projects', {
     async update(project: Project) {
       const [updatedProject] = await updateProject(project)
       const index = this.items.findIndex(({ id }) => id === project.id)
-      this.items.splice(index, 1, updatedProject)
+      if (index !== -1) {
+        this.items.splice(index, 1, updatedProject)
+      }
     },
 
     async remove(project: Project) {
-      const isRemoved = await removeProject(project)
-
-      if (isRemoved) {
-        const index = this.items.findIndex(({ id }) => id === project.id)
+      await removeProject(project)
+      const index = this.items.findIndex(({ id }) => id === project.id)
+      if (index !== -1) {
         this.items.splice(index, 1)
       }
     },

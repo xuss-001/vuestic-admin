@@ -19,7 +19,11 @@ export type Filters = {
 
 export const getUsers = async (filters: Partial<Filters & Pagination & Sorting>) => {
   const { isActive, search } = filters
-  let filteredUsers: User[] = await fetch(api.allUsers()).then((r) => r.json())
+  const response = await fetch(api.allUsers())
+  if (!response.ok) {
+    throw new Error(`Failed to fetch users: ${response.status} ${response.statusText}`)
+  }
+  let filteredUsers: User[] = await response.json()
 
   filteredUsers = filteredUsers.filter((user) => user.active === isActive)
 
@@ -69,7 +73,11 @@ export const updateUser = async (user: User) => {
 }
 
 export const removeUser = async (user: User) => {
-  return fetch(api.user(user.id), { method: 'DELETE' })
+  const response = await fetch(api.user(user.id), { method: 'DELETE' })
+  if (!response.ok) {
+    throw new Error(`Failed to delete user: ${response.status} ${response.statusText}`)
+  }
+  return true
 }
 
 export const uploadAvatar = async (body: FormData) => {

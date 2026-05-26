@@ -13,7 +13,11 @@ export type Sorting = {
 }
 
 export const getProjects = async (options: Partial<Sorting> & Pagination) => {
-  const projects: Project[] = await fetch(api.allProjects()).then((r) => r.json())
+  const response = await fetch(api.allProjects())
+  if (!response.ok) {
+    throw new Error(`Failed to fetch projects: ${response.status} ${response.statusText}`)
+  }
+  const projects: Project[] = await response.json()
 
   return {
     data: projects,
@@ -29,15 +33,27 @@ export const addProject = async (project: Omit<Project, 'id' | 'created_at'>) =>
   const headers = new Headers()
   headers.append('Content-Type', 'application/json')
 
-  return fetch(api.allProjects(), { method: 'POST', body: JSON.stringify(project), headers }).then((r) => r.json())
+  const response = await fetch(api.allProjects(), { method: 'POST', body: JSON.stringify(project), headers })
+  if (!response.ok) {
+    throw new Error(`Failed to create project: ${response.status} ${response.statusText}`)
+  }
+  return response.json()
 }
 
 export const updateProject = async (project: Omit<Project, 'created_at'>) => {
   const headers = new Headers()
   headers.append('Content-Type', 'application/json')
-  return fetch(api.project(project.id), { method: 'PUT', body: JSON.stringify(project), headers }).then((r) => r.json())
+  const response = await fetch(api.project(project.id), { method: 'PUT', body: JSON.stringify(project), headers })
+  if (!response.ok) {
+    throw new Error(`Failed to update project: ${response.status} ${response.statusText}`)
+  }
+  return response.json()
 }
 
 export const removeProject = async (project: Project) => {
-  return fetch(api.project(project.id), { method: 'DELETE' })
+  const response = await fetch(api.project(project.id), { method: 'DELETE' })
+  if (!response.ok) {
+    throw new Error(`Failed to delete project: ${response.status} ${response.statusText}`)
+  }
+  return true
 }

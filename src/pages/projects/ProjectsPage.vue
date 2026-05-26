@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, provide } from 'vue'
+import { ref, provide, watchEffect } from 'vue'
 import { useLocalStorage } from '@vueuse/core'
 import { useProjects } from './composables/useProjects'
 import ProjectCards from './widgets/ProjectCards.vue'
@@ -11,7 +11,7 @@ import { useProjectUsers } from './composables/useProjectUsers'
 
 const doShowAsCards = useLocalStorage('projects-view', true)
 
-const { projects, update, add, isLoading, remove, pagination, sorting } = useProjects()
+const { projects, update, add, isLoading, error, remove, pagination, sorting } = useProjects()
 
 const { users, getTeamOptions, getUserById } = useProjectUsers()
 
@@ -36,20 +36,33 @@ const createNewProject = () => {
 
 const { init: notify } = useToast()
 
+watchEffect(() => {
+  if (error.value) {
+    notify({
+      message: error.value.message,
+      color: 'danger',
+    })
+  }
+})
+
 const onProjectSaved = async (project: Project) => {
   doShowProjectFormModal.value = false
-  if ('id' in project) {
-    await update(project as Project)
-    notify({
-      message: 'Project updated',
-      color: 'success',
-    })
-  } else {
-    await add(project as Project)
-    notify({
-      message: 'Project created',
-      color: 'success',
-    })
+  try {
+    if ('id' in project) {
+      await update(project as Project)
+      notify({
+        message: 'Project updated',
+        color: 'success',
+      })
+    } else {
+      await add(project as Project)
+      notify({
+        message: 'Project created',
+        color: 'success',
+      })
+    }
+  } catch (e) {
+    // Error is already handled by watchEffect
   }
 }
 
@@ -68,11 +81,15 @@ const onProjectDeleted = async (project: Project) => {
     return
   }
 
-  await remove(project)
-  notify({
-    message: 'Project deleted',
-    color: 'success',
-  })
+  try {
+    await remove(project)
+    notify({
+      message: 'Project deleted',
+      color: 'success',
+    })
+  } catch (e) {
+    // Error is already handled by watchEffect
+  }
 }
 
 const editFormRef = ref()

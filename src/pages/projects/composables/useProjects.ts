@@ -9,6 +9,7 @@ const makeSortingRef = () => ref<Sorting>({ sortBy: 'created_at', sortingOrder: 
 
 export const useProjects = (options?: { sorting?: Ref<Sorting>; pagination?: Ref<Pagination> }) => {
   const isLoading = ref(false)
+  const error = ref()
   const projectsStore = useProjectsStore()
   const { getUserById } = useProjectUsers()
 
@@ -16,13 +17,17 @@ export const useProjects = (options?: { sorting?: Ref<Sorting>; pagination?: Ref
 
   const fetch = async () => {
     isLoading.value = true
-    await projectsStore.getAll({
-      sorting: unref(sorting),
-      pagination: unref(pagination),
-    })
-    pagination.value = projectsStore.pagination
-
-    isLoading.value = false
+    try {
+      await projectsStore.getAll({
+        sorting: unref(sorting),
+        pagination: unref(pagination),
+      })
+      pagination.value = projectsStore.pagination
+    } catch (e) {
+      error.value = e
+    } finally {
+      isLoading.value = false
+    }
   }
 
   const projects = computed(() => {
@@ -69,6 +74,7 @@ export const useProjects = (options?: { sorting?: Ref<Sorting>; pagination?: Ref
 
   return {
     isLoading,
+    error,
 
     projects,
 
@@ -76,23 +82,41 @@ export const useProjects = (options?: { sorting?: Ref<Sorting>; pagination?: Ref
 
     async add(project: Omit<Project, 'id' | 'created_at'>) {
       isLoading.value = true
-      await projectsStore.add(project)
-      await fetch()
-      isLoading.value = false
+      try {
+        await projectsStore.add(project)
+        await fetch()
+      } catch (e) {
+        error.value = e
+        throw e
+      } finally {
+        isLoading.value = false
+      }
     },
 
     async update(project: Project) {
       isLoading.value = true
-      await projectsStore.update(project)
-      await fetch()
-      isLoading.value = false
+      try {
+        await projectsStore.update(project)
+        await fetch()
+      } catch (e) {
+        error.value = e
+        throw e
+      } finally {
+        isLoading.value = false
+      }
     },
 
     async remove(project: Project) {
       isLoading.value = true
-      await projectsStore.remove(project)
-      await fetch()
-      isLoading.value = false
+      try {
+        await projectsStore.remove(project)
+        await fetch()
+      } catch (e) {
+        error.value = e
+        throw e
+      } finally {
+        isLoading.value = false
+      }
     },
 
     pagination,
