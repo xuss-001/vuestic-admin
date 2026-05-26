@@ -10,7 +10,7 @@
   >
     <h1 class="va-h5 mb-4">Edit name</h1>
     <VaForm ref="form" @submit.prevent="submit">
-      <VaInput v-model="Name" class="mb-4" label="Name" placeholder="Name" />
+      <VaInput v-model="name" :rules="nameRules" class="mb-4" label="Name" placeholder="Name" />
       <div class="flex flex-col-reverse md:flex-row md:items-center md:justify-end md:space-x-4">
         <VaButton :style="buttonStyles" preset="secondary" color="secondary" @click="emits('cancel')"> Cancel</VaButton>
         <VaButton :style="buttonStyles" class="mb-4 md:mb-0" type="submit" @click="submit"> Save</VaButton>
@@ -23,22 +23,29 @@ import { ref } from 'vue'
 import { useUserStore } from '../../../stores/user-store'
 
 import { buttonStyles } from '../styles'
-import { useToast } from 'vuestic-ui'
+import { useForm, useToast } from 'vuestic-ui'
 
 const store = useUserStore()
 
+const { validate } = useForm('form')
 const { init } = useToast()
 
 const emits = defineEmits(['cancel'])
 
-const Name = ref<string>(store.userName)
+const name = ref<string>(store.userName)
+
+const nameRules = [(v: string) => !!v || 'Name field is required']
 
 const submit = () => {
-  if (!Name.value || Name.value === store.userName) {
+  if (!validate()) {
+    return
+  }
+
+  if (name.value === store.userName) {
     return emits('cancel')
   }
 
-  store.changeUserName(Name.value)
+  store.changeUserName(name.value)
   init({ message: "You've successfully changed your name", color: 'success' })
   emits('cancel')
 }
