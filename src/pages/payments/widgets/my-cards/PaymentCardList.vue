@@ -17,7 +17,7 @@
     </template>
     <div v-else-if="store.error" class="col-span-full flex flex-col items-center justify-center py-12">
       <VaIcon name="va-warning" size="40px" class="text-danger mb-3" />
-      <div class="text-base font-medium mb-2">Failed to load payment cards</div>
+      <div class="text-base font-medium mb-2">Something went wrong</div>
       <div class="text-secondary text-center mb-4 max-w-md">{{ store.error }}</div>
       <VaButton size="small" @click="store.load()">Retry</VaButton>
     </div>
