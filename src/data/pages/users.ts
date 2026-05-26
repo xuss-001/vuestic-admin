@@ -46,9 +46,11 @@ export const addUser = async (user: User) => {
   const headers = new Headers()
   headers.append('Content-Type', 'application/json')
 
-  const result = await fetch(api.allUsers(), { method: 'POST', body: JSON.stringify(user), headers }).then((r) =>
-    r.json(),
-  )
+  const response = await fetch(api.allUsers(), { method: 'POST', body: JSON.stringify(user), headers })
+  if (!response.ok) {
+    throw new Error(`Failed to create user: ${response.status} ${response.statusText}`)
+  }
+  const result = await response.json()
 
   if (!result.error) {
     return result
@@ -61,9 +63,11 @@ export const updateUser = async (user: User) => {
   const headers = new Headers()
   headers.append('Content-Type', 'application/json')
 
-  const result = await fetch(api.user(user.id), { method: 'PUT', body: JSON.stringify(user), headers }).then((r) =>
-    r.json(),
-  )
+  const response = await fetch(api.user(user.id), { method: 'PUT', body: JSON.stringify(user), headers })
+  if (!response.ok) {
+    throw new Error(`Failed to update user: ${response.status} ${response.statusText}`)
+  }
+  const result = await response.json()
 
   if (!result.error) {
     return result
@@ -81,5 +85,9 @@ export const removeUser = async (user: User) => {
 }
 
 export const uploadAvatar = async (body: FormData) => {
-  return fetch(api.avatars(), { method: 'POST', body, redirect: 'follow' }).then((r) => r.json())
+  const response = await fetch(api.avatars(), { method: 'POST', body, redirect: 'follow' })
+  if (!response.ok) {
+    throw new Error(`Failed to upload avatar: ${response.status} ${response.statusText}`)
+  }
+  return response.json()
 }
